@@ -1,0 +1,17 @@
+{
+    "address": "Test Address 123",
+    "propertyType": "apartment",
+    "title": "Test Dossier",
+    "additionalFields": {
+        "qualityRatings": {
+            "kitchen": {
+                "quality": "Gut",
+                "condition": "Durchschnittlich"
+            },
+            "bathroom": {
+                "quality": "Sehr gut",
+                "condition": "Gut"
+            }
+        }
+    }
+}

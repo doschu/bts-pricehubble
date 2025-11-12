@@ -1,0 +1,34 @@
+{
+    "address": "Integration Test Address 456",
+    "propertyType": "house",
+    "title": "Integration Test Dossier",
+    "dealType": "sale",
+    "netLivingArea": 120,
+    "numberOfRooms": 4,
+    "askingPrice": 750000,
+    "description": "This is an integration test dossier.",
+    "additionalFields": {
+        "qualityRatings": {
+            "kitchen": {
+                "quality": "Sehr gut",
+                "condition": "Gut"
+            },
+            "bathroom": {
+                "quality": "Gut",
+                "condition": "Durchschnittlich"
+            },
+            "floor": {
+                "quality": "Durchschnittlich",
+                "condition": "Schlecht"
+            },
+            "windows": {
+                "quality": "Gut",
+                "condition": "Gut"
+            }
+        }
+    },
+    "isNewBuilding": true,
+    "hasLift": false,
+    "id": "dossier_6914c4fc853254.26885789",
+    "createdAt": "2025-11-12 17:33:48"
+}
