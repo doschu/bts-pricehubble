@@ -12,8 +12,9 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { StarRating } from "@/components/ui/star-rating";
 import { useLocation } from "wouter";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Bath, Utensils, Layers, SquareStack } from "lucide-react";
 import { createDossier } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -27,20 +28,40 @@ const HEATING_TYPES = [
   "Solar",
   "Sonstiges",
 ];
-const QUALITY_OPTIONS = [
-  "Sehr gut",
-  "Gut",
-  "Durchschnittlich",
-  "Schlecht",
-  "Sehr schlecht",
-];
-const CONDITION_OPTIONS = [
-  "Ausgezeichnet",
-  "Gut",
-  "Durchschnittlich",
-  "Schlecht",
-  "Sehr schlecht",
-];
+// Star rating descriptions for each category
+const KITCHEN_QUALITY_DESCRIPTIONS: { [key: number]: string } = {
+  1: "Einfach: Unteres Preissegment, klein nur Basisfunktionen.",
+  2: "Normal: Mittleres Preissegment, Standardgeräte",
+  3: "Gehoben: Markengeräte, geräumige Ausführung",
+  4: "Luxus: Exklusive Geräte, hochwertige Materialien, grosszügig",
+};
+
+const BATHROOM_QUALITY_DESCRIPTIONS: { [key: number]: string } = {
+  1: "Günstige Ausstattung",
+  2: "Standardausstattung, normales Material",
+  3: "Hochwertiges Material / Ausstattung, hochwertige Fliesen",
+  4: "Sehr geräumig, exklusives Material (z.B. Naturstein)",
+};
+
+const FLOOR_QUALITY_DESCRIPTIONS: { [key: number]: string } = {
+  1: "Einfach: Bodenbelag in unterem Preissegment (z.B. PVC, Teppich)",
+  2: "Normal: Bodenbelag in mittlerem Preissegment (z.B. Laminat, Teppich)",
+  3: "Gehoben: Parkett, Fliesen",
+  4: "Luxus: Naturstein, aufwändiges Holzparkett",
+};
+
+const WINDOWS_QUALITY_DESCRIPTIONS: { [key: number]: string } = {
+  1: "Einfach: Einfachverglasung",
+  2: "Normal: Isolierverglasung",
+  3: "Gehoben: Isolierverglasung, Sonnenschutz",
+  4: "Luxus: Raumhohe Fenster, Hochsicherheitsglas",
+};
+
+const CONDITION_DESCRIPTIONS: { [key: number]: string } = {
+  1: "Modernisierungsbedürftig",
+  2: "Gut in Stand gehalten",
+  3: "Neu / kürzlich modernisiert",
+};
 
 export default function DossierFormNew() {
   const [, navigate] = useLocation();
@@ -79,10 +100,10 @@ export default function DossierFormNew() {
   });
 
   const [qualityRatings, setQualityRatings] = useState({
-    kitchen: { quality: "", condition: "" },
-    bathroom: { quality: "", condition: "" },
-    floor: { quality: "", condition: "" },
-    windows: { quality: "", condition: "" },
+    kitchen: { quality: 0, condition: 0 },
+    bathroom: { quality: 0, condition: 0 },
+    floor: { quality: 0, condition: 0 },
+    windows: { quality: 0, condition: 0 },
   });
 
   const handleInputChange = (
@@ -106,7 +127,7 @@ export default function DossierFormNew() {
   const handleQualityChange = (
     category: string,
     field: string,
-    value: string
+    value: number
   ) => {
     setQualityRatings(prev => ({
       ...prev,
@@ -654,66 +675,118 @@ export default function DossierFormNew() {
               Qualität und Zustand
             </h2>
 
-            <div className="space-y-6">
-              {(["kitchen", "bathroom", "floor", "windows"] as const).map(
-                category => (
-                  <div key={category} className="border-b pb-6 last:border-b-0">
-                    <h3 className="font-medium text-gray-900 mb-4 capitalize">
-                      {category === "kitchen" && "Küche"}
-                      {category === "bathroom" && "Badezimmer"}
-                      {category === "floor" && "Boden"}
-                      {category === "windows" && "Fenster"}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-sm font-medium text-gray-700">
-                          Qualität
-                        </Label>
-                        <Select
-                          value={qualityRatings[category].quality}
-                          onValueChange={value =>
-                            handleQualityChange(category, "quality", value)
-                          }
-                        >
-                          <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Qualität wählen" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {QUALITY_OPTIONS.map(option => (
-                              <SelectItem key={option} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+            <div className="space-y-8">
+              {/* Kitchen */}
+              <div className="border-b pb-8 last:border-b-0">
+                <div className="flex items-center gap-2 mb-4">
+                  <Utensils className="w-5 h-5 text-gray-700" />
+                  <h3 className="font-medium text-gray-900">Küche</h3>
+                </div>
+                <div className="space-y-4">
+                  <StarRating
+                    maxStars={4}
+                    value={qualityRatings.kitchen.quality}
+                    onChange={value =>
+                      handleQualityChange("kitchen", "quality", value)
+                    }
+                    descriptions={KITCHEN_QUALITY_DESCRIPTIONS}
+                    label="Qualität"
+                  />
+                  <StarRating
+                    maxStars={3}
+                    value={qualityRatings.kitchen.condition}
+                    onChange={value =>
+                      handleQualityChange("kitchen", "condition", value)
+                    }
+                    descriptions={CONDITION_DESCRIPTIONS}
+                    label="Zustand"
+                  />
+                </div>
+              </div>
 
-                      <div>
-                        <Label className="text-sm font-medium text-gray-700">
-                          Zustand
-                        </Label>
-                        <Select
-                          value={qualityRatings[category].condition}
-                          onValueChange={value =>
-                            handleQualityChange(category, "condition", value)
-                          }
-                        >
-                          <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Zustand wählen" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {CONDITION_OPTIONS.map(option => (
-                              <SelectItem key={option} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </div>
-                )
-              )}
+              {/* Bathroom */}
+              <div className="border-b pb-8 last:border-b-0">
+                <div className="flex items-center gap-2 mb-4">
+                  <Bath className="w-5 h-5 text-gray-700" />
+                  <h3 className="font-medium text-gray-900">Badezimmer</h3>
+                </div>
+                <div className="space-y-4">
+                  <StarRating
+                    maxStars={4}
+                    value={qualityRatings.bathroom.quality}
+                    onChange={value =>
+                      handleQualityChange("bathroom", "quality", value)
+                    }
+                    descriptions={BATHROOM_QUALITY_DESCRIPTIONS}
+                    label="Qualität"
+                  />
+                  <StarRating
+                    maxStars={3}
+                    value={qualityRatings.bathroom.condition}
+                    onChange={value =>
+                      handleQualityChange("bathroom", "condition", value)
+                    }
+                    descriptions={CONDITION_DESCRIPTIONS}
+                    label="Zustand"
+                  />
+                </div>
+              </div>
+
+              {/* Floor */}
+              <div className="border-b pb-8 last:border-b-0">
+                <div className="flex items-center gap-2 mb-4">
+                  <Layers className="w-5 h-5 text-gray-700" />
+                  <h3 className="font-medium text-gray-900">Fußboden</h3>
+                </div>
+                <div className="space-y-4">
+                  <StarRating
+                    maxStars={4}
+                    value={qualityRatings.floor.quality}
+                    onChange={value =>
+                      handleQualityChange("floor", "quality", value)
+                    }
+                    descriptions={FLOOR_QUALITY_DESCRIPTIONS}
+                    label="Qualität"
+                  />
+                  <StarRating
+                    maxStars={3}
+                    value={qualityRatings.floor.condition}
+                    onChange={value =>
+                      handleQualityChange("floor", "condition", value)
+                    }
+                    descriptions={CONDITION_DESCRIPTIONS}
+                    label="Zustand"
+                  />
+                </div>
+              </div>
+
+              {/* Windows */}
+              <div className="pb-0">
+                <div className="flex items-center gap-2 mb-4">
+                  <SquareStack className="w-5 h-5 text-gray-700" />
+                  <h3 className="font-medium text-gray-900">Fenster</h3>
+                </div>
+                <div className="space-y-4">
+                  <StarRating
+                    maxStars={4}
+                    value={qualityRatings.windows.quality}
+                    onChange={value =>
+                      handleQualityChange("windows", "quality", value)
+                    }
+                    descriptions={WINDOWS_QUALITY_DESCRIPTIONS}
+                    label="Qualität"
+                  />
+                  <StarRating
+                    maxStars={3}
+                    value={qualityRatings.windows.condition}
+                    onChange={value =>
+                      handleQualityChange("windows", "condition", value)
+                    }
+                    descriptions={CONDITION_DESCRIPTIONS}
+                    label="Zustand"
+                  />
+                </div>
+              </div>
             </div>
           </Card>
 
