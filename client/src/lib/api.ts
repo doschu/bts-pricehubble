@@ -3,8 +3,15 @@
  * Replaces tRPC client with simple fetch-based API calls
  */
 
-// API Base URL - change this to your IONOS domain after deployment
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+// API Base URL - WordPress REST API endpoint
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://btssteuer6739.live-website.com/wp-json/rei-steuer/v1";
+
+export interface QualityRatings {
+  kitchen: { quality: number; condition: number };
+  bathroom: { quality: number; condition: number };
+  floor: { quality: number; condition: number };
+  windows: { quality: number; condition: number };
+}
 
 export interface Dossier {
   id: number;
@@ -33,29 +40,25 @@ export interface Dossier {
   askingPrice?: number;
   virtualTourLink?: string;
   description?: string;
-  additionalFields?: any;
+  qualityRatings?: QualityRatings;
   createdAt?: string;
   updatedAt?: string;
 }
 
 /**
- * Fetch all dossiers
+ * Fetch all dossiers (not implemented for WordPress - use backend)
  */
 export async function getAllDossiers(): Promise<Dossier[]> {
-  const response = await fetch(`${API_BASE_URL}/dossiers.php`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch dossiers");
-  }
-
-  return response.json();
+  // This endpoint is not needed for the form submission
+  // Dossiers are managed in WordPress backend
+  return [];
 }
 
 /**
  * Fetch single dossier by ID
  */
 export async function getDossierById(id: number): Promise<Dossier> {
-  const response = await fetch(`${API_BASE_URL}/dossiers.php?id=${id}`);
+  const response = await fetch(`${API_BASE_URL}/dossier/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch dossier");
@@ -72,12 +75,12 @@ export type CreateDossierInput = Omit<
 };
 
 /**
- * Create new dossier
+ * Create new dossier via WordPress REST API
  */
 export async function createDossier(
   data: CreateDossierInput
-): Promise<Dossier> {
-  const response = await fetch(`${API_BASE_URL}/dossiers.php`, {
+): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/dossier`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -87,47 +90,25 @@ export async function createDossier(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error || "Failed to create dossier");
+    throw new Error(error.message || "Failed to create dossier");
   }
 
   return response.json();
 }
 
 /**
- * Update existing dossier
+ * Update existing dossier (not implemented for WordPress form)
  */
 export async function updateDossier(
   id: number,
   data: Partial<Dossier>
 ): Promise<Dossier> {
-  const response = await fetch(`${API_BASE_URL}/dossiers.php`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ ...data, id }),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to update dossier");
-  }
-
-  return response.json();
+  throw new Error("Update not implemented for WordPress integration");
 }
 
 /**
- * Delete dossier
+ * Delete dossier (not implemented for WordPress form)
  */
 export async function deleteDossier(id: number): Promise<{ success: boolean }> {
-  const response = await fetch(`${API_BASE_URL}/dossiers.php?id=${id}`, {
-    method: "DELETE",
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to delete dossier");
-  }
-
-  return response.json();
+  throw new Error("Delete not implemented for WordPress integration");
 }
